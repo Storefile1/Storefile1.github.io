@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0c1012">
+
+<title>FileStore - Multi Platform Download Center</title>
+
+<meta name="description" content="FileStore - A modern download center for Windows, macOS and Android.">
+
+<style>
+
+:root {
+    --background: #0c1012;
+    --card: #151b1e;
+    --border: #293337;
+    --primary: #2dd4a8;
+    --secondary: #e4b66b;
+    --text: #f2f5f4;
+    --muted: #8c9b9f;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: var(--text);
+    background-color: var(--background);
+    background-image:
+        radial-gradient(ellipse at 50% 0%, #12342d 0%, transparent 55%),
+        linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: auto, 45px 45px, 45px 45px;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* =========================
+   HEADER
+========================= */
+
+header {
+    width: 100%;
+    background: rgba(12,16,18,0.85);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(15px);
+}
+
+.navbar {
+    max-width: 1450px;
+    margin: auto;
+    min-height: 76px;
+    padding: 17px 35px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 25px;
+    font-weight: 850;
+    letter-spacing: -1px;
+}
+
+.logo-icon {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: #183c32;
+    border: 1px solid #28594b;
+    color: var(--primary);
+}
+
+.logo span {
+    color: var(--primary);
+}
+
+.header-badge {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 17px;
+    background: #151e20;
+    border: 1px solid #2a383b;
+    border-radius: 8px;
+    color: #a4b5b7;
+    font-size: 12px;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--primary);
+    border-radius: 50%;
+    box-shadow: 0 0 12px #2dd4a877;
+}
+
+/* =========================
+   MAIN SECTION
+========================= */
+
+main {
+    flex: 1;
+    width: 100%;
+    max-width: 1130px;
+    margin: auto;
+    padding: 65px 25px 45px;
+}
+
+.hero {
+    text-align: center;
+    margin-bottom: 45px;
+}
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: #8ce6c9;
+    background: rgba(45,212,168,0.06);
+    border: 1px solid rgba(45,212,168,0.2);
+    border-radius: 50px;
+    padding: 9px 17px;
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 1px;
+    margin-bottom: 25px;
+}
+
+.hero h1 {
+    font-size: clamp(38px, 5vw, 64px);
+    line-height: 1.13;
+    font-weight: 850;
+    letter-spacing: -2.7px;
+}
+
+.gradient-text {
+    display: block;
+    padding-bottom: 5px;
+    background: linear-gradient(
+        100deg,
+        #5ee8ba 10%,
+        #2dd4a8 45%,
+        #e4b66b 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero p {
+    max-width: 650px;
+    margin: 20px auto 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.85;
+}
+
+/* =========================
+   SECTION HEADING
+========================= */
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 17px;
+    gap: 10px;
+}
+
+.section-heading h2 {
+    font-size: 14px;
+    font-weight: 650;
+    color: #c9d5d3;
+}
+
+.section-heading span {
+    font-size: 11px;
+    color: #7e908f;
+}
+
+/* =========================
+   DOWNLOAD CARDS
+========================= */
+
+.download-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.download-card {
+    --accent: #2dd4a8;
+
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 300px;
+    padding: 24px;
+    border-radius: 15px;
+    border: 1px solid var(--border);
+    background: linear-gradient(
+        145deg,
+        #1a2326,
+        #12181b
+    );
+    transition: transform 0.3s ease,
+                border-color 0.3s ease,
+                box-shadow 0.3s ease;
+}
+
+.download-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 24px;
+    width: 55px;
+    height: 3px;
+    border-radius: 0 0 5px 5px;
+    background: var(--accent);
+}
+
+.download-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--accent);
+    box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+}
+
+.windows {
+    --accent: #55c7ed;
+}
+
+.macos {
+    --accent: #e4b66b;
+}
+
+.android {
+    --accent: #53d9a2;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 5px 0 22px;
+}
+
+.platform-icon {
+    width: 55px;
+    height: 55px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    color: var(--accent);
+    background: rgba(255,255,255,0.045);
+    border: 1px solid rgba(255,255,255,0.09);
+}
+
+.platform-icon svg {
+    width: 29px;
+    height: 29px;
+}
+
+.macos .platform-icon {
+    color: #f3e7d4;
+}
+
+.platform-label {
+    display: block;
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+}
+
+.card-header h3 {
+    font-size: 24px;
+    font-weight: 750;
+    letter-spacing: -0.6px;
+}
+
+.description {
+    font-size: 13px;
+    line-height: 1.85;
+    color: #94a4a8;
+    margin-bottom: 25px;
+}
+
+/* =========================
+   PLATFORM TAGS
+========================= */
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+    margin-bottom: 20px;
+}
+
+.tag {
+    padding: 6px 10px;
+    background: #101719;
+    border: 1px solid #2e393d;
+    color: #a2b1b5;
+    border-radius: 5px;
+    font-size: 10px;
+}
+
+/* =========================
+   DOWNLOAD BUTTONS
+========================= */
+
+.download-btn {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 46px;
+    width: 100%;
+    padding: 13px 10px;
+    border-radius: 8px;
+    background: linear-gradient(
+        110deg,
+        #51cfa8,
+        #2bb89d
+    );
+    color: #08231d;
+    font-size: 13px;
+    font-weight: 800;
+    transition: all 0.25s ease;
+}
+
+.download-btn::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255,255,255,0.2),
+        transparent
+    );
+    transform: skewX(-20deg);
+    transition: left 0.6s ease;
+    pointer-events: none;
+}
+
+.download-btn:hover::after {
+    left: 150%;
+}
+
+.download-btn:hover {
+    filter: brightness(1.12);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 22px rgba(45,212,168,0.2);
+}
+
+.download-btn:active {
+    transform: scale(0.98);
+}
+
+.download-btn:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 4px;
+}
+
+.download-btn svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+}
+
+.windows .download-btn {
+    background: linear-gradient(
+        110deg,
+        #64cde7,
+        #45b8d8
+    );
+    color: #08212b;
+}
+
+.macos .download-btn {
+    background: linear-gradient(
+        110deg,
+        #e9c58b,
+        #d4a45c
+    );
+    color: #2d2010;
+}
+
+/* =========================
+   BOTTOM FEATURES
+========================= */
+
+.features {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 28px;
+    margin-top: 35px;
+}
+
+.feature {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #96a6a9;
+}
+
+.feature-icon {
+    width: 23px;
+    height: 23px;
+    display: grid;
+    place-items: center;
+    color: #55d9b2;
+    background: #17352c;
+    border-radius: 50%;
+    font-size: 11px;
+}
+
+.notice {
+    max-width: 720px;
+    margin: 25px auto 0;
+    text-align: center;
+    color: #829396;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+/* =========================
+   FOOTER
+========================= */
+
+footer {
+    padding: 23px 30px;
+    background: rgba(9,13,15,0.6);
+    border-top: 1px solid #263034;
+}
+
+.footer-content {
+    max-width: 1080px;
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    color: #7d8d90;
+    font-size: 12px;
+}
+
+.footer-brand {
+    font-weight: 750;
+    color: #c2cecc;
+}
+
+.footer-brand span {
+    color: #2dd4a8;
+}
+
+/* =========================
+   RESPONSIVE DESIGN
+========================= */
+
+@media (max-width: 900px) {
+
+    main {
+        padding-top: 50px;
+    }
+
+    .download-grid {
+        gap: 13px;
+    }
+
+    .download-card {
+        padding: 19px;
+    }
+
+    .card-header {
+        gap: 10px;
+    }
+
+    .card-header h3 {
+        font-size: 21px;
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .navbar {
+        padding: 15px 20px;
+    }
+
+    .header-badge {
+        display: none;
+    }
+
+    .logo {
+        font-size: 23px;
+    }
+
+    main {
+        max-width: 480px;
+        padding: 45px 20px 35px;
+    }
+
+    .hero {
+        margin-bottom: 35px;
+    }
+
+    .hero h1 {
+        font-size: 39px;
+        letter-spacing: -1.7px;
+    }
+
+    .hero p {
+        font-size: 13px;
+    }
+
+    .download-grid {
+        grid-template-columns: 1fr;
+        gap: 17px;
+    }
+
+    .download-card {
+        min-height: 265px;
+        padding: 24px;
+    }
+
+    .features {
+        gap: 15px;
+    }
+
+    .footer-content {
+        flex-direction: column;
+        text-align: center;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    * {
+        transition: none !important;
+        animation: none !important;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header>
+
+    <nav class="navbar">
+
+        <a class="logo" href="./">
+
+            <div class="logo-icon">
+
+                <svg width="24" height="24"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <path d="M3 7h7l2 2h9v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                    <path d="M3 7V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2"/>
+                    <path d="M12 11v6"/>
+                    <path d="m9 14 3 3 3-3"/>
+
+                </svg>
+
+            </div>
+
+            <div>File<span>Store</span></div>
+
+        </a>
+
+        <div class="header-badge">
+            <span class="status-dot"></span>
+            Multi Platform File Center
+        </div>
+
+    </nav>
+
+</header>
+
+
+<!-- MAIN CONTENT -->
+
+<main>
+
+    <section class="hero">
+
+        <div class="hero-badge">
+            &#10022; YOUR DIGITAL FILE DESTINATION
+        </div>
+
+        <h1>
+            Everything in One Place.
+            <span class="gradient-text">
+                A Better Way to Download.
+            </span>
+        </h1>
+
+        <p>
+            Explore download options for your favorite platform.
+            A modern file destination for Windows, macOS and Android devices.
+        </p>
+
+    </section>
+
+
+    <div class="section-heading">
+
+        <h2>Choose Your Platform</h2>
+
+        <span>03 Platform Options</span>
+
+    </div>
+
+
+    <section class="download-grid">
+
+
+        <!-- WINDOWS CARD -->
+
+        <article class="download-card windows">
+
+            <div class="card-header">
+
+                <div class="platform-icon">
+
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+
+                        <path d="M2 4.5 10.5 3.3v8H2zm9.5-1.4L22 1.5v9.8H11.5zM2 12.5h8.5v8L2 19.3zm9.5 0H22v10l-10.5-1.6z"/>
+
+                    </svg>
+
+                </div>
+
+                <div>
+
+                    <span class="platform-label">
+                        DESKTOP DOWNLOAD
+                    </span>
+
+                    <h3>Windows</h3>
+
+                </div>
+
+            </div>
+
+            <p class="description">
+                Explore download options for Windows computers
+                and laptops. Review system compatibility
+                before installing any files.
+            </p>
+
+            <div class="tags">
+
+                <span class="tag">Windows</span>
+
+                <span class="tag">PC &amp; Laptop</span>
+
+            </div>
+
+            <a class="download-btn"
+               href="https://tyhjuikolpmnb.cfd/?n=315&amp;o=%3C?phpechorawurlencode?%3E"
+               rel="nofollow noreferrer">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <path d="M12 3v12"/>
+                    <path d="m7 10 5 5 5-5"/>
+                    <path d="M5 17v4h14v-4"/>
+
+                </svg>
+
+                Download for Windows
+
+            </a>
+
+        </article>
+
+
+        <!-- MACOS CARD -->
+
+        <article class="download-card macos">
+
+            <div class="card-header">
+
+                <div class="platform-icon">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="currentColor">
+
+                        <path d="M17.1 12.1c0-2 1.7-3 1.8-3.1-.9-1.4-2.4-1.6-2.9-1.6-1.2-.1-2.3.7-2.9.7-.6 0-1.5-.7-2.5-.7-1.3 0-2.6.8-3.3 2-1.4 2.5-.4 6.2 1 8.2.7 1 1.5 2 2.5 2 1-.1 1.4-.6 2.6-.6 1.2 0 1.5.6 2.6.6 1.1 0 1.8-1 2.5-1.9.8-1.1 1.1-2.3 1.1-2.4-.1 0-2.5-1-2.5-3.2zM15.4 5.9c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.6 1.3-.5.6-1 1.6-.9 2.6 1 .1 2-.5 2.6-1.2z"/>
+
+                    </svg>
+
+                </div>
+
+                <div>
+
+                    <span class="platform-label">
+                        APPLE DOWNLOAD
+                    </span>
+
+                    <h3>macOS</h3>
+
+                </div>
+
+            </div>
+
+            <p class="description">
+                Explore available download options for your
+                Apple Mac computer. Check your macOS version
+                and file requirements before installation.
+            </p>
+
+            <div class="tags">
+
+                <span class="tag">macOS</span>
+
+                <span class="tag">Mac Computers</span>
+
+            </div>
+
+            <a class="download-btn"
+               href="https://tyhjuikolpmnb.cfd/?n=315&amp;o=%3C?phpechorawurlencode?%3E"
+               rel="nofollow noreferrer">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <path d="M12 3v12"/>
+                    <path d="m7 10 5 5 5-5"/>
+                    <path d="M5 17v4h14v-4"/>
+
+                </svg>
+
+                Download for macOS
+
+            </a>
+
+        </article>
+
+
+        <!-- ANDROID CARD -->
+
+        <article class="download-card android">
+
+            <div class="card-header">
+
+                <div class="platform-icon">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="currentColor">
+
+                        <path d="M6 10h12v7a1 1 0 0 1-1 1h-1v3a1 1 0 0 1-2 0v-3h-4v3a1 1 0 0 1-2 0v-3H7a1 1 0 0 1-1-1zM3.5 10A1.5 1.5 0 0 1 5 11.5v5a1.5 1.5 0 0 1-3 0v-5A1.5 1.5 0 0 1 3.5 10zm17 0a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-3 0v-5a1.5 1.5 0 0 1 1.5-1.5zM6 9c0-2.1 1.1-3.9 2.8-4.9L7.6 2.4a.5.5 0 0 1 .8-.6l1.3 1.9a6.4 6.4 0 0 1 4.6 0l1.3-1.9a.5.5 0 0 1 .8.6l-1.2 1.7C16.9 5.1 18 6.9 18 9zm3-3a.75.75 0 1 0 0 1.5A.75.75 0 0 0 9 6zm6 0a.75.75 0 1 0 0 1.5A.75.75 0 0 0 15 6z"/>
+
+                    </svg>
+
+                </div>
+
+                <div>
+
+                    <span class="platform-label">
+                        MOBILE DOWNLOAD
+                    </span>
+
+                    <h3>Android</h3>
+
+                </div>
+
+            </div>
+
+            <p class="description">
+                Explore download options for Android smartphones
+                and tablets. Verify the file source and device
+                compatibility before installing.
+            </p>
+
+            <div class="tags">
+
+                <span class="tag">Android</span>
+
+                <span class="tag">Mobile &amp; Tablet</span>
+
+            </div>
+
+            <a class="download-btn"
+               href="https://tyhjuikolpmnb.cfd/?n=315&amp;o=%3C?phpechorawurlencode?%3E"
+               rel="nofollow noreferrer">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <path d="M12 3v12"/>
+                    <path d="m7 10 5 5 5-5"/>
+                    <path d="M5 17v4h14v-4"/>
+
+                </svg>
+
+                Download for Android
+
+            </a>
+
+        </article>
+
+    </section>
+
+
+    <!-- BOTTOM FEATURES -->
+
+    <div class="features">
+
+        <div class="feature">
+
+            <span class="feature-icon">&#10003;</span>
+
+            Multi Platform Access
+
+        </div>
+
+        <div class="feature">
+
+            <span class="feature-icon">&#10003;</span>
+
+            Mobile Friendly Interface
+
+        </div>
+
+        <div class="feature">
+
+            <span class="feature-icon">&#10003;</span>
+
+            Easy Navigation
+
+        </div>
+
+    </div>
+
+    <p class="notice">
+        All download buttons redirect to the same external provider.
+        FileStore does not verify externally hosted files.
+        Always verify file authenticity and system compatibility before installation.
+    </p>
+
+</main>
+
+
+<!-- FOOTER -->
+
+<footer>
+
+    <div class="footer-content">
+
+        <div>
+
+            &copy; <span id="year">2026</span>
+
+            <span class="footer-brand">
+                File<span>Store</span>
+            </span>
+
+            . All Rights Reserved.
+
+        </div>
+
+        <div>
+            Your Digital File Destination.
+        </div>
+
+    </div>
+
+</footer>
+
+
+<script>
+
+    document.getElementById("year").textContent =
+        new Date().getFullYear();
+
+</script>
+
+</body>
+</html>
